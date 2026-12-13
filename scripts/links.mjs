@@ -7,6 +7,8 @@ import { posix } from 'node:path';
 export function routeFor(repoPath) {
 	if (repoPath === 'CHANGELOG.md') return '/changelog/';
 	if (repoPath === 'ROADMAP.md') return '/roadmap/';
+	// docs/README.md is the folder's index on GitHub; the site has its own.
+	if (repoPath === 'docs/README.md') return '/docs/';
 	if (repoPath.startsWith('docs/') && repoPath.endsWith('.md')) return `/${repoPath.slice(0, -3).toLowerCase()}/`;
 	return null;
 }

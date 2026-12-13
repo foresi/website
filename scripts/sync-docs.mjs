@@ -85,9 +85,11 @@ const source = checkout();
 for (const generated of ['docs', 'changelog.md', 'roadmap.md']) rmSync(join(outDir, generated), { recursive: true, force: true });
 
 // Docs: every Markdown file under docs/, at the same path on the site.
+// docs/README.md is skipped: it is the folder's index on GitHub, and the
+// site builds its own /docs/ index below.
 const docsDir = join(source, 'docs');
 const known = groups.flatMap((g) => g.items ?? []);
-const docFiles = walk(docsDir).filter((f) => f.endsWith('.md'));
+const docFiles = walk(docsDir).filter((f) => f.endsWith('.md') && relative(docsDir, f) !== 'README.md');
 for (const file of docFiles) {
 	const repoPath = `docs/${relative(docsDir, file).split('\\').join('/')}`;
 	const name = posix.basename(repoPath, '.md');
@@ -115,7 +117,8 @@ if (unplaced.length) console.warn(`sync-docs: not in any sidebar group, listed u
 
 // /docs/ itself: an index of every group, so the URL never 404s.
 {
-	const titleOf = (name) => readFileSync(join(outDir, 'docs', `${name}.md`), 'utf8').match(/^title: (.+)$/m)[1];
+	// Docs are written at lower-case paths, so read them back the same way.
+	const titleOf = (name) => readFileSync(join(outDir, 'docs', `${name.toLowerCase()}.md`), 'utf8').match(/^title: (.+)$/m)[1];
 	const present = docFiles.map((f) => relative(docsDir, f)).filter((p) => !p.includes('/')).map((p) => posix.basename(p, '.md'));
 	const sections = [...groups, { label: 'More', items: present.filter((n) => !known.includes(n)).sort() }]
 		.map((g) => ({ label: g.label, items: g.items.filter((n) => present.includes(n)) }))
